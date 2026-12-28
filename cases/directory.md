@@ -19,3 +19,7 @@ The [public example](../decisions.cjs) uses a fictional directory and requires a
 This trades coverage for fewer speculative matches. To quantify that trade-off, I would manually label a sample of accepted and rejected pairs and report precision and recall separately.
 
 [← Back to portfolio](../README.md)
+
+## Run the Python edition
+
+[Open the standalone repository](https://github.com/dnikul/senior-clubs-data-pipeline) to try the URL-based matching pipeline on synthetic CSV files. The JavaScript example above explores name and town matching separately.
