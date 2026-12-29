@@ -4,7 +4,7 @@
 
 **[Start here · Two workflow demos](DEMO.md)** — Follow a training conversation and decide how to resume an interrupted batch. No setup required.
 
-**[Try the procurement demo](sap/README.md)** · Run 100 simulated ME52N updates, investigate a timeout and export the activity log.
+**[SAP automation · Two browser demos](sap/README.md)** · [Order flow to Outlook](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/sap/OrderFlow.html) · [100 ME52N updates](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/sap/ProcurementDemo.html)
 
 ## Code samples
 
