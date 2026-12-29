@@ -37,6 +37,10 @@ The assistant could now retrieve the extension procedure. A coordinator would st
 
 ## 02 / Would you rerun this batch?
 
+**[Run the 100-row simulation](sap/README.md)** · [Read the VBA source](sap/ME52N_Reference.bas)
+
+Try the optional timeout on row 12. The queue stops because the system cannot confirm whether the last update was saved.
+
 I used Excel VBA and SAP GUI Scripting to automate repetitive supply chain updates. Recording the outcome for each row helps an operator resume work after an interruption.
 
 | Item | Last recorded event |
