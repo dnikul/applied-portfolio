@@ -37,9 +37,11 @@ The assistant could now retrieve the extension procedure. A coordinator would st
 
 ## 02 / Would you rerun this batch?
 
-[Follow 24 orders from MD04 to Outlook](sap/README.md) to see how one lost confirmation can interrupt a delivery queue. The simulated email includes only verified orders.
+I originally built more complex tools in Excel VBA to automate SAP through SAP GUI Scripting. These simplified browser demos use fictional data to show the main steps, checks and decisions. They never connect to SAP or send email.
 
-**[Run the 100-row simulation](sap/README.md)** · [Read the VBA source](sap/ME52N_Reference.bas)
+[Follow 24 orders from MD04 to Outlook](https://dnikul.github.io/applied-portfolio/sap/OrderFlow.html) to see how one lost confirmation can interrupt a delivery queue. The simulated email includes only verified orders.
+
+**[Run the 100-row simulation](https://dnikul.github.io/applied-portfolio/sap/ProcurementDemo.html)** · [Read the VBA source](sap/ME52N_Reference.bas)
 
 Try the optional timeout on row 12. The queue stops because the system cannot confirm whether the last update was saved.
 
