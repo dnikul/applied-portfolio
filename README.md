@@ -4,7 +4,7 @@
 
 **[Start here · Two workflow demos](DEMO.md)** — Follow a training conversation and decide how to resume an interrupted batch. No setup required.
 
-**[Try the procurement demo](sap/README.md)** · Edit 11 sample records offline and see which actions need review.
+**[Try the procurement demo](sap/README.md)** · Run 100 simulated ME52N updates, investigate a timeout and export the activity log.
 
 ## Code samples
 
@@ -15,7 +15,7 @@ The standalone examples use fictional data. The Chicago notebook requires a sepa
 | [Chicago food inspections](cases/inspections.md) | Compare a baseline, logistic regression, a decision tree and a random forest | [Python notebook](chicago/inspections.ipynb) · CSV required |
 | [Senior Bot](cases/directory.md) | Match directory entries and flag duplicates for review | [Python pipeline](https://github.com/dnikul/senior-clubs-data-pipeline) |
 | [Multilingual knowledge assistant](cases/assistant.md) | Decide when to answer, clarify or escalate | [JavaScript routing example](decisions.cjs) |
-| [Supply chain automation](sap/README.md) | Review requisitions, order closures and export matches | [Excel VBA](sap/ProcurementDemo.bas) · [Interactive demo](sap/README.md) |
+| [Supply chain automation](sap/README.md) | Verify purchase requisition changes after saving | [Original VBA · execution disabled](sap/ME52N_Reference.bas) · [Interactive demo](sap/README.md) |
 | [Product analytics](cases/cohorts.md) | Exclude incomplete weeks from revenue comparisons | [SQLite query](cohorts.sql) |
 | [Flappy Red](cases/game.md) | Fly through gaps and collect golden eggs | [Browser game](flappy-red/index.html) · [Save tests](progress.cjs) |
 
