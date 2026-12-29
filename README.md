@@ -15,7 +15,11 @@ The standalone examples use fictional data. The Chicago notebook requires a sepa
 | [Multilingual knowledge assistant](cases/assistant.md) | Decide when to answer, clarify or escalate | [JavaScript routing example](decisions.cjs) |
 | [Supply chain automation](cases/operations.md) | Resume an interrupted batch without repeating confirmed updates | [JavaScript recovery planner](decisions.cjs) |
 | [Product analytics](cases/cohorts.md) | Exclude incomplete weeks from revenue comparisons | [SQLite query](cohorts.sql) |
-| [Flappy Red](cases/game.md) | Restore player progress after a reload and recover from damaged data | [JavaScript save logic adapted from the team project](progress.cjs) |
+| [Flappy Red](cases/game.md) | Fly through gaps and collect golden eggs | [Browser game](flappy-red/index.html) · [Save tests](progress.cjs) |
+
+## Play Flappy Red
+
+[Download the single HTML file](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/flappy-red/index.html) and open it in a browser. Select Play, then tap, click or press Space to jump. The silent edition of our team project runs offline and saves progress locally when browser storage is available.
 
 ## Try the examples
 
