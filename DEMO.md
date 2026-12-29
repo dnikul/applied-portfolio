@@ -37,6 +37,8 @@ The assistant could now retrieve the extension procedure. A coordinator would st
 
 ## 02 / Would you rerun this batch?
 
+[Follow 24 orders from MD04 to Outlook](sap/README.md) to see how one lost confirmation can interrupt a delivery queue. The simulated email includes only verified orders.
+
 **[Run the 100-row simulation](sap/README.md)** · [Read the VBA source](sap/ME52N_Reference.bas)
 
 Try the optional timeout on row 12. The queue stops because the system cannot confirm whether the last update was saved.
