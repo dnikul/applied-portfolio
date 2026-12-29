@@ -6,10 +6,11 @@
 
 ## Code samples
 
-The examples use fictional data. The assistant and SAP examples isolate decisions from private systems. They run without external accounts or API keys.
+The standalone examples use fictional data. The Chicago notebook requires a separate public dataset. The assistant and SAP examples isolate decisions from private systems. They run without external accounts or API keys.
 
 | Project | What to try | Code |
 | --- | --- | --- |
+| [Chicago food inspections](cases/inspections.md) | Compare a baseline, logistic regression, a decision tree and a random forest | [Python notebook](chicago/inspections.ipynb) · CSV required |
 | [Senior Bot](cases/directory.md) | Match directory entries and flag duplicates for review | [Python pipeline](https://github.com/dnikul/senior-clubs-data-pipeline) |
 | [Multilingual knowledge assistant](cases/assistant.md) | Decide when to answer, clarify or escalate | [JavaScript routing example](decisions.cjs) |
 | [Supply chain automation](cases/operations.md) | Resume an interrupted batch without repeating confirmed updates | [JavaScript recovery planner](decisions.cjs) |
