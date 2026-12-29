@@ -1,65 +1,68 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Procurement review | Danyil Nikulin</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ME52N • Batch desk</title>
 <style>
-*{box-sizing:border-box}body{margin:5% auto;padding:0 4%;max-width:1180px;background:#f2f6f7;color:#163242;font:16px/1.5 system-ui}
-small{color:#16685f;font-weight:700;letter-spacing:.1em}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.04em;margin:10px 0}
-button,input,select{font:inherit;padding:8px;border:1px solid #bacbd1;border-radius:6px;color:inherit;background:white}
-button{cursor:pointer;margin:4px 4px 4px 0;padding:10px 14px}button[aria-pressed=true],thead{background:#12384b;color:white}
-section{background:white;border-radius:12px;overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{padding:14px 10px;border-bottom:1px solid #dee7ea}
-td input{width:93px}input[type=number]{width:75px}strong{color:#126554;white-space:nowrap}strong.warn{color:#9a4806}td:last-child{min-width:170px}footer{font-size:14px;color:#425b67}
+*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#182f42;font:14px/1.5 system-ui}header{background:#102e47;color:white;padding:16px 5%;display:flex;justify-content:space-between}main{max-width:1380px;margin:auto;padding:2% 4%}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-1px;margin:6px 0}p{margin:5px 0 16px;color:#516478}button,select{font:inherit;font-weight:600;background:white;color:#163957;border:1px solid #c9d4df;border-radius:6px;padding:9px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}#go{background:#006b5b;color:white;border-color:#006b5b}nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}section,article{background:white;border:1px solid #d5dfe6;border-radius:10px;overflow:hidden}#metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 0}article{padding:10px 16px;border:0;border-right:1px solid #dae2ea;border-radius:0;color:#516478}strong{display:block;color:#19354f;font-size:26px;font-variant-numeric:tabular-nums}progress{width:100%;height:8px;accent-color:#008675}aside{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin:14px 0}h2{font-size:14px;padding:13px 15px;margin:0;background:#e2ebf5;color:#204468}#sheet h2{color:#14563e;background:#def1e9}#scroll{height:344px;overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:8px 11px;text-align:left;border-bottom:1px solid #e6ecf1}th{position:sticky;top:0;background:#f6f9fa}tr.active{background:#fff3ca}tr{cursor:pointer}b{color:#006b5b}.Error,.Uncertain{color:#a53621}.Queued{color:#768492}dl{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:0 16px}dd{font:600 14px monospace;background:#eff4fa;margin:0;padding:4px 8px}#notice{background:#fff4d5;padding:12px 16px}#trace{margin:12px 16px;color:#435970}#log{height:142px;overflow:auto;font:13px/1.8 monospace;padding:10px 16px}footer{margin-top:16px;color:#506981} @media(max-width:850px){aside{grid-template-columns:1fr}#scroll{height:216px}article{padding:8px;font-size:12px}strong{font-size:21px}}
 </style>
-<small>DANYIL NIKULIN &nbsp; / &nbsp; OFFLINE DEMO</small>
-<h1>Procurement review</h1>
-<p>Change a value to see how the decision changes. All records are fictional. Nothing is sent to SAP.</p>
-<nav><button>Purchase requests</button><button>Order closure</button><button>Export checks</button></nav>
-<p id="hint"></p><section><table><thead><tr><th>Record</th><th>Expected</th><th>Observed</th><th>Matches</th><th>Units</th><th>Prior state</th><th>Decision</th><th>Reason</th></tr></thead><tbody></tbody></table></section>
-<button id="reset">Reset all examples</button>
-<footer>Changes last until you reset or reload this page. Decisions are suggestions for a reviewer.</footer>
-<script>
-const rows=[["PR","R01/10","M-01","M-01",1,24,"New","READY"],["PR","R02/10","M-02","M-03",1,12,"New","REVIEW"],["PR","R03/10","M-03","M-03",1,0,"New","REVIEW"],["PR","R04/10","M-04","M-04",1,6,"Timeout","RECONCILE"],["PO","P01/10","P01/10","P01/10",1,0,"New","CHECK CLOSURE"],["PO","P02/10","P02/10","P02/10",2,0,"New","REVIEW"],["PO","P03/10","P03/10","P03/10",1,6,"New","REVIEW"],["PO","P04/10","P04/10","P04/10",1,0,"Confirmed","SKIP"],["Report","E01","P01/10","P01/10",1,24,"New","INCLUDE"],["Report","E02","P02/10","",0,12,"New","REVIEW"],["Report","E03","P03/10","P03/10",2,8,"New","REVIEW"]];
-function decide([flow,id,expected,observed,matches,units,phase]){
- if(phase==='Confirmed')return ['SKIP','Already confirmed. Avoid a duplicate action.'];
- if(phase==='Timeout')return ['RECONCILE','Check the destination before retrying.'];
- if(phase!=='New'||matches!==1)return ['REVIEW','Exactly one matching record is required.'];
- if(!expected.trim()||expected!==observed)return ['REVIEW','The record keys differ.'];
- if(flow==='PO')return units===0?['CHECK CLOSURE','Verify delivery history and obtain approval.']:['REVIEW','Check the outstanding balance.'];
- if(!Number.isSafeInteger(units)||units<=0)return ['REVIEW','Use positive whole units for this example.'];
- if(flow==='PR')return ['READY','Material confirmed. Check the proposed quantity.'];
- if(flow==='Report')return ['INCLUDE','One matching item in the second export.'];
- return ['REVIEW','Unknown workflow.'];
+<header><span>Danyil Nikulin &nbsp; / &nbsp; Supply chain automation</span><span>OFFLINE SIMULATION</span></header>
+<main><h1>Purchase requisition updates</h1><p>Follow 100 fictional Excel rows through a simulated SAP ME52N session. No live records are accessed or changed.</p>
+<nav><button id="go">▶ Run automation</button><button id="step">Step</button><select id="speed" aria-label="Playback speed"><option value="250">Normal speed</option><option value="25">Fast</option><option value="2">Turbo</option></select><label><input id="timeout" type="checkbox"> Save timeout on row 12</label><button id="reset">Reset</button><button id="csv">Export CSV</button></nav>
+<section id="metrics"></section><progress max="100" value="0"></progress>
+<aside><section id="sheet"><h2>01 &nbsp; Excel queue · select a row to inspect</h2><div id="scroll"><table><thead><tr><th>#</th><th>PR</th><th>Material</th><th>Qty</th><th>Delivery</th><th>Log</th></tr></thead><tbody></tbody></table></div></section>
+<section><h2>02 &nbsp; ME52N · Change purchase requisition</h2><div id="panel"></div></section></aside>
+<section><h2 id="status">03 &nbsp; Activity log</h2><div id="log"></div></section>
+<footer>Try Fast, then Reset and enable the timeout. A material mismatch skips one row. An uncertain save stops the batch for manual reconciliation. Playback speed is illustrative.</footer></main><script>
+const $=s=>document.querySelector(s);
+const stages=['Validate Excel input','Open requisition','Verify material','Update quantity','Update delivery date','Read back both values','Save','Reopen and verify'];
+function make(){return Array.from({length:100},(_,i)=>{
+ const n=i+1,m='M-'+(4100+n);
+ return {n,pr:100003000+n,m,actual:n%13===3?'M-9000':m,q:n%19===5?0:12+n%9*6,d:String(10+n%17)+'.05.2027',state:'Queued',stage:-1,why:'Awaiting processing',events:[]}
+})}
+function advance(r,timeout){
+ let j=++r.stage;r.state='Running';r.why=stages[j];
+ if(!j&&!r.q){r.state='Error';r.why='Invalid quantity. Skipped before opening SAP.'}
+ if(j===2&&r.m!==r.actual){r.state='Error';r.why='Material mismatch. Skipped before editing.'}
+ if(j===6&&timeout&&r.n===12){r.state='Uncertain';r.why='Save not confirmed. Stop and reconcile before retrying.'}
+ if(j===7){r.state='Verified';r.why='Reopened. Quantity and delivery date verified.'}
+ r.events.push(r.why)
 }
-
-let data=rows.map(r=>r.slice()), active=0;
-const tabs=[...document.querySelectorAll('nav button')], body=document.querySelector('tbody');
-function render(i){
- active=i;
- tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
- document.querySelector('#hint').textContent=[
- 'Try R02. Change the observed material to M-02. Units represent the requested quantity.',
- 'Try P03. Set outstanding units to zero. A person still has to verify closure.',
- 'Try E03. One order item appears twice in the second report. Change matches to 1 after removing the duplicate. Units represent exported quantity.'
- ][i];
- body.replaceChildren();
- for(const r of data.filter(r=>r[0]===['PR','PO','Report'][i])){
- const tr=body.insertRow();
- for(let j=1;j<=6;j++){
- const cell=tr.insertCell();
- if(j<3){cell.textContent=r[j];continue}
- const el=document.createElement(j===6?'select':'input');
- if(j===6)for(const p of ['New','Timeout','Confirmed'])el.add(new Option(p,p));
- if(j===4||j===5){el.type='number';el.min=0}
- el.setAttribute('aria-label',r[1]+' '+['Observed','Matches','Units','Prior state'][j-3]);
- el.value=r[j]??'';cell.append(el);
- el.oninput=()=>{r[j]=el.type==='number'?(el.value===''?null:Number(el.value)):el.value;refresh()};
- }
- const badge=document.createElement('strong');tr.insertCell().append(badge);
- const why=tr.insertCell();why.setAttribute('aria-live','polite');
- function refresh(){const [action,reason]=decide(r);badge.textContent=action;badge.className=['REVIEW','RECONCILE'].includes(action)?'warn':'';why.textContent=reason}
- refresh();
- }
+let rows,i,timer,selected,halted;
+function panel(r){
+ selected?.classList.remove('active');selected=r.el;selected.classList.add('active');
+ const j=r.stage;
+ const data=[['Requisition',r.pr],['MATNR',j>=2?r.actual:'–'],['MENGE',j>=3?r.q:j>=1?8:'–'],['EEIND',j>=4?r.d:j>=1?'01.05.2027':'–']];
+ $('#panel').innerHTML='<dl>'+data.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><div id="notice">'+r.why+'</div><div id="trace">'+r.events.map((v,k)=>(k+1)+'. '+v).join('<br>')+'</div>'
 }
-tabs.forEach((b,i)=>b.onclick=()=>render(i));
-document.querySelector('#reset').onclick=()=>{data=rows.map(r=>r.slice());render(active)};
-render(0);
+function summary(){
+ const count=s=>rows.filter(r=>r.state===s).length;
+ $('#metrics').innerHTML=['Verified','Error','Uncertain','Queued'].map(s=>'<article>'+s+'<strong class="'+s+'">'+count(s)+'</strong></article>').join('');
+ $('progress').value=i;
+ $('#status').textContent='03   Activity log   /   '+(halted?'Stopped • check row 12':i===100?'Complete':timer?'Running':rows[0].stage<0?'Ready':'Paused')+'   ·   '+i+' of 100 reviewed';
+ $('#go').textContent=timer?'Pause':i===100?'Complete':halted?'Stopped':rows[0].stage<0?'▶ Run automation':'Resume';
+ $('#go').disabled=halted||i===100;$('#step').disabled=!!timer||halted||i===100
+}
+function tick(){
+ const r=rows[i];if(!r||halted)return;
+ $('#timeout').disabled=true;advance(r,$('#timeout').checked);
+ r.el.cells[5].innerHTML='<b class="'+r.state+'">'+r.state+'</b>';panel(r);
+ const sc=$('#scroll');sc.scrollTop=Math.max(0,r.el.offsetTop-rows[0].el.offsetTop-75);
+ const log=$('#log');log.prepend(document.createTextNode('#'+r.n+' · '+r.pr+' · '+r.why+'\n'));log.style.whiteSpace='pre-wrap';log.scrollTop=0;
+ if(r.state!=='Running')i++;
+ halted=r.state==='Uncertain';
+ if(halted||i===100){clearInterval(timer);timer=null}
+ summary()
+}
+function reset(){
+ clearInterval(timer);timer=null;i=0;halted=false;rows=make();
+ $('#timeout').disabled=false;$('#log').textContent='';$('tbody').replaceChildren();
+ for(const r of rows){
+ r.el=$('tbody').insertRow();for(const v of [r.n,r.pr,r.m,r.q,r.d,r.state])r.el.insertCell().textContent=v;
+ r.el.onclick=()=>{if(timer){clearInterval(timer);timer=null;summary()}panel(r)}
+ }
+ $('#scroll').scrollTop=0;panel(rows[0]);summary()
+}
+$('#reset').onclick=reset;$('#step').onclick=tick;
+$('#go').onclick=()=>{if(timer){clearInterval(timer);timer=null}else{timer=setInterval(tick,+$('#speed').value);tick()}summary()};
+$('#speed').onchange=()=>{if(timer){clearInterval(timer);timer=setInterval(tick,+$('#speed').value)}};
+function report(){return ['Row,PR,Expected material,Observed material,Requested quantity,Requested date,Status,Reason,Activity',...rows.map(r=>[r.n,r.pr,r.m,r.stage>=2?r.actual:'',r.q,r.d,r.state,r.why,r.events.join(' | ')].map(v=>'"'+v+'"').join(','))].join('\r\n')}
+$('#csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/csv'}));a.download='ME52N_simulation.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+reset();
 </script></html>
