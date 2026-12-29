@@ -1,5 +1,7 @@
 # Flappy Red · What should survive a refresh?
 
+[Play Flappy Red](https://dnikul.github.io/applied-portfolio/flappy-red/)
+
 **University team project** · JavaScript, HTML5 Canvas and local storage
 
 Our browser game combines a short arcade round with longer-term progression. Players collect eggs, unlock characters and choose which one to use.
