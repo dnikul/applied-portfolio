@@ -1,27 +1,26 @@
-# Procurement automation · Three decisions before a write
+# Updating 100 purchase requisitions
 
-**Danyil Nikulin** · Excel VBA and SAP GUI Scripting · [Portfolio](../README.md)
+[Download the offline simulation](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/sap/ProcurementDemo.html) · [Inspect the original VBA logic](ME52N_Reference.bas) · [Browser source](ProcurementDemo.html)
 
-[Download the interactive demo](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/sap/ProcurementDemo.html) and open the HTML file in a browser. No installation, SAP account or spreadsheet macros are needed. [View the source](ProcurementDemo.html).
+In supply chain operations I used Excel VBA and SAP GUI Scripting to update quantities and delivery dates in ME52N. A batch can fail halfway through a save. How does the operator know which documents to check before trying again?
 
-In my supply chain work I used Excel and SAP GUI Scripting to change purchase requisitions, inspect orders and export reports. This public reconstruction uses 11 fictional records. The checks below illustrate how an operator could decide what to do next. They do not reproduce the original SAP screens or business rules.
+## One-minute walkthrough
 
-## Try it in one minute
+Open the downloaded HTML file in a browser. Choose **Fast** and select **Run automation**. Click a row to pause and inspect its history. Resume to finish, then use **Export CSV** to review all 100 records.
 
-| Workflow | Change one input | Observe |
-| --- | --- | --- |
-| Purchase requests | In R02, correct the observed material to `M-02`. | The quantity is ready for review. R04 still needs reconciliation because a timeout left the save uncertain. |
-| Order closure | In P03, reduce outstanding units from 6 to 0. | The order becomes a candidate for a closure check. No delivery flag is set automatically. |
-| Export checks | In E03, change the match count from 2 to 1. | A unique order item can enter the report. E02 stays out because it has no match. |
+| Example | What happens |
+| --- | --- |
+| Row 1 | Check the material, update quantity and delivery date, save, reopen and verify both fields. |
+| Row 3 | The material differs from Excel. Skip this row before editing and continue. |
+| Row 5 | Reject a zero quantity before opening the requisition. |
+| Row 12, optional | Select **Reset**, enable the timeout and run again. The save result is unknown. Stop and reconcile before retrying. |
 
-The export table simulates a comparison of ME2M and SQ01 results after extraction. The MD04 example uses a combined order and line key because a single order may contain several items. A confirmed row is skipped. A timeout takes precedence over a fresh attempt.
+The default batch finishes with 87 verified and 13 rejected. The timeout run leaves 9 verified, 2 rejected, 1 uncertain and 88 queued. These are deterministic sample outcomes. Playback time does not measure SAP performance.
 
-## Inspect the Excel version
+## Source and scope
 
-[ProcurementDemo.bas](ProcurementDemo.bas) contains the decision function and sample records. In a blank desktop Excel workbook, open the VBA editor, choose **File → Import File**, select the downloaded module and run **BuildProcurementDemo**. The macro creates a new, unsaved workbook with a filterable decision log. It does not write to your active sheet or connect to SAP.
+The [reference module](ME52N_Reference.bas) comes from an Excel macro used for quantity and date changes. The public copy uses an example layout name and English headers. Its entry point exits before opening a session. Look at **ProcessRow** for the distinction between an input error, an uncertain save and failed verification after saving. **ReadMaterial** handles a missing material column through the item detail view.
 
-The Test column compares the computed result with the expected decision for each example. The Excel log is a snapshot. Edit the sample array and rerun the macro to test different inputs, or use the interactive HTML version. Whole units and exact keys are simplifying assumptions for this demo.
+The interactive version models these steps in JavaScript with fictional rows. It never opens SAP. The CSV includes a per-row event history. The [earlier Excel exercise](ProcurementDemo.bas) covers separate checks for order closure and report matching.
 
-## What carries over to other teams?
-
-A housing coordinator sending reminders faces the same uncertainty as an operator waiting for SAP to save. If a submission times out, check the message history before sending again. A small decision log gives the next person enough context to resume the queue.
+[Back to portfolio](../README.md)
