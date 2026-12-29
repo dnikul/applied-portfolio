@@ -4,31 +4,17 @@
 
 **[Start here · Two workflow demos](DEMO.md)** — Follow a training conversation and decide how to resume an interrupted batch. No setup required.
 
-Six projects, each explained through one decision. The code samples are standalone reconstructions using fictional data. They isolate a small part of each problem so you can test it without accounts or API keys.
+## Code samples
 
-| Project | Decision | Original tools |
-| :--- | :--- | :--- |
-| [Multilingual knowledge assistant](cases/assistant.md) | Answer, clarify or escalate? | Python, ChromaDB, Gemini, Telegram |
-| [Supply chain automation](cases/operations.md) | Can a batch resume safely after a timeout? | SAP GUI Scripting, Excel VBA |
-| [Senior Bot](cases/directory.md) | When is a directory match reliable? | Python, Beautiful Soup, pandas |
-| [Product analytics](cases/cohorts.md) | What counts as a full week of revenue? | Spreadsheets |
-| [Chicago food inspections](cases/inspections.md) | Which prediction errors matter most? | scikit-learn |
-| [Flappy Red](cases/game.md) | What should survive a browser refresh? | JavaScript, HTML5 Canvas |
+The examples use fictional data. The assistant and SAP examples isolate decisions from private systems. They run without external accounts or API keys.
 
-[Explore the standalone Python directory matching project](https://github.com/dnikul/senior-clubs-data-pipeline)
-
-## Other project work
-
-| Area | Project scope |
-| --- | --- |
-| CRM and retention | Proposed a segmented push notification experiment and considered opt-outs and churn alongside engagement. |
-| Product research | Explored a health technology niche and mapped onboarding needs. |
-| Product strategy | Developed a wellbeing product concept, business model and editorial plan. |
-| UX design | Prototyped a mobile public services interface for Poland in Figma. |
-| Customer research | Worked on a team survey using the Kano model to prioritise messaging features. |
-| Pricing | Analysed price sensitivity for a convenience snack in Poland as a team project. |
-| Process modelling | Worked on a beverage launch plan and mapped the supporting business processes with a team. |
-| Sustainability | Prototyped a freight emissions export workflow for an ERP system. |
+| Project | What to try | Code |
+| --- | --- | --- |
+| [Senior Bot](cases/directory.md) | Match directory entries and flag duplicates for review | [Python pipeline](https://github.com/dnikul/senior-clubs-data-pipeline) |
+| [Multilingual knowledge assistant](cases/assistant.md) | Decide when to answer, clarify or escalate | [JavaScript routing example](decisions.cjs) |
+| [Supply chain automation](cases/operations.md) | Resume an interrupted batch without repeating confirmed updates | [JavaScript recovery planner](decisions.cjs) |
+| [Product analytics](cases/cohorts.md) | Exclude incomplete weeks from revenue comparisons | [SQLite query](cohorts.sql) |
+| [Flappy Red](cases/game.md) | Restore player progress after a reload and recover from damaged data | [JavaScript save logic adapted from the team project](progress.cjs) |
 
 ## Try the examples
 
@@ -38,6 +24,7 @@ Run from the repository root with Node.js 24. No package installation is require
 
 ```sh
 node --test portfolio.test.cjs
+node progress.cjs
 ```
 
 The SQL example runs in memory. All inputs are in the repository.
