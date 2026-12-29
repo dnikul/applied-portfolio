@@ -1,11 +1,11 @@
-# SAP automation · Two offline demos
+# SAP automation · Interactive demos
 
-Download either HTML file and open it in a browser. Both use fictional data. No SAP login, Excel installation or email account is required.
+I originally built more complex tools in Excel VBA to automate SAP through SAP GUI Scripting. These simplified browser demos use fictional data to show the main steps, checks and decisions. They never connect to SAP or send email.
 
-| Workflow | Download | Inspect |
+| Workflow | Launch | Source code |
 | --- | --- | --- |
-| 24 orders from requisition to delivery notice | [OrderFlow.html](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/sap/OrderFlow.html) | [JavaScript and HTML](OrderFlow.html) |
-| 100 purchase requisition updates | [ProcurementDemo.html](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/sap/ProcurementDemo.html) | [VBA reference](ME52N_Reference.bas) |
+| 24 orders from requisition to delivery notice | [Run order flow](https://dnikul.github.io/applied-portfolio/sap/OrderFlow.html) | [JavaScript and HTML](OrderFlow.html) |
+| 100 purchase requisition updates | [Run ME52N](https://dnikul.github.io/applied-portfolio/sap/ProcurementDemo.html) | [VBA reference](ME52N_Reference.bas) |
 
 ## 01 · From MD04 to Outlook
 
@@ -23,13 +23,13 @@ The standard run produces 24 verified rows and 32 goods issues. The exception ru
 
 ## 02 · Updating 100 purchase requisitions
 
-[Download the offline simulation](https://github.com/dnikul/applied-portfolio/raw/refs/heads/main/sap/ProcurementDemo.html) · [Inspect the original VBA logic](ME52N_Reference.bas) · [Browser source](ProcurementDemo.html)
+[Open the simulation](https://dnikul.github.io/applied-portfolio/sap/ProcurementDemo.html) · [Inspect the original VBA logic](ME52N_Reference.bas) · [Browser source](ProcurementDemo.html)
 
 In supply chain operations I used Excel VBA and SAP GUI Scripting to update quantities and delivery dates in ME52N. A batch can fail halfway through a save. How does the operator know which documents to check before trying again?
 
 ## One-minute walkthrough
 
-Open the downloaded HTML file in a browser. Choose **Fast** and select **Run automation**. Click a row to pause and inspect its history. Resume to finish, then use **Export CSV** to review all 100 records.
+Choose **Fast** and select **Run automation**. Click a row to pause and inspect its history. Resume to finish, then use **Export CSV** to review all 100 records.
 
 | Example | What happens |
 | --- | --- |
