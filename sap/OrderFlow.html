@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Order desk · Danyil Nikulin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#142e44;font:14px/1.45 system-ui;font-variant-numeric:tabular-nums}header{background:#102d45;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center}header b{font-size:17px}small{font-size:11px;letter-spacing:1.4px;font-weight:700}main{max-width:1450px;margin:auto;padding:22px 4%}h1{font-size:clamp(24px,3vw,34px);margin:0;letter-spacing:-1px}p{margin:5px 0 14px;color:#4c6378}nav,.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select{font:600 13px system-ui;color:#183852;padding:10px 14px;background:white;border:1px solid #c5d2dc;border-radius:7px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:#006b5b;color:white;border-color:#006b5b}button:hover:enabled{box-shadow:0 0 0 2px #8cd8cc}
+#flow{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:18px 0}article,section{background:white;border:1px solid #d5dfe6;border-radius:10px;overflow:hidden}article{padding:12px 14px;border-top:4px solid #c9d6df}article b{display:block;font-size:16px}article span{color:#516779;font-size:12px}.active{border-top-color:#028570;background:#e2f6f1}aside{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:14px}h2{font-size:14px;margin:0;padding:13px 15px;background:#e4edf6}#queue h2{background:#dcefe9;color:#125b4b}.scroll{overflow:auto;max-height:350px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e6ecf1}th{position:sticky;top:0;background:#f8fafc;z-index:1}tr.focus{background:#fff3cb}#queue tbody tr{cursor:pointer}#queue tbody tr:hover{background:#ebf3fe}#panel{padding:15px}dl{display:grid;grid-template-columns:110px 1fr;gap:8px;margin:4px 0 12px}dt{color:#536e82}dd{margin:0;font:600 13px monospace;background:#eff4fa;padding:5px;overflow-wrap:anywhere}#notice{padding:12px;background:#fff2cf;border-radius:6px}#metrics{margin-left:auto;font-weight:600}progress{width:100%;height:9px;accent-color:#008675}#trail{margin-top:14px}#log{height:112px;overflow:auto;padding:9px 14px;white-space:pre-wrap;font:13px/1.7 monospace}.Verified{color:#00725c}.Review,.Hold{color:#a63d11}dialog{border:none;border-radius:12px;width:min(760px,94%);color:inherit;padding:22px}dialog::backdrop{background:#102e47aa}#mail{margin:15px 0}footer{margin-top:16px;color:#506981} @media(max-width:850px){aside{grid-template-columns:100%}#flow{display:flex;overflow:auto}article{min-width:139px}.scroll{max-height:235px}#metrics{margin-left:0}header{font-size:11px}}
+</style>
+<header><b>Order desk</b><small>OFFLINE SIMULATION &nbsp; / &nbsp; DANYIL NIKULIN</small></header>
+<main><h1>From requisition to delivery notice</h1><p>Follow 24 fictional materials through SAP and review the consolidated Outlook message. No external connections.</p>
+<nav><button class="primary" id="run">Run workflow</button><button id="step">Step</button><select id="speed" aria-label="Speed"><option value="320">Normal</option><option value="65" selected>Fast</option><option value="5">Turbo</option></select><select id="mode" aria-label="Scenario"><option value="clean">Standard batch</option><option value="errors">Exceptions on rows 3 and 6</option></select><button id="reset">Reset</button><button id="csv">Export CSV</button><button id="open" disabled>Review email</button></nav>
+<div id="flow"></div><div class="bar"><b id="state"></b><span id="metrics"></span></div><progress max="24" value="0"></progress>
+<aside><section id="queue"><h2>Excel queue · click a row to pause and inspect</h2><div class="scroll"><table><thead><tr><th>#</th><th>IRC</th><th>Qty</th><th>Date</th><th>Deliv.</th><th>PO</th><th>Status</th></tr></thead><tbody></tbody></table></div></section>
+<section><h2 id="title"></h2><div id="panel"></div></section></aside>
+<section id="trail"><h2>Transaction log · newest first</h2><div id="log"></div></section>
+<footer>Try the exception scenario after Reset. A missing requisition needs review. An uncertain goods issue pauses the batch. Confirm the simulated posting before continuing.</footer>
+<dialog id="draft"><h1>Outlook · delivery notice</h1><div id="mail"></div><div class="bar"><button id="send" class="primary">Simulate send</button><button id="eml">Download .eml</button><button id="close">Close</button></div><p id="receipt"></p></dialog></main><script>
+const stages=[['MD04','Requisition → PO'],['ME2ON','Outbound deliveries'],['VL02N','Post goods issue'],['VL31N','Inbound delivery'],['Outlook','Review & send']];
+function batch(){return Array.from({length:24},(_,i)=>({n:i+1,irc:'M-'+(501+i),qty:24+12*(i%6),date:'18.05.2027',pr:'',po:'',out:[],posted:[],inbound:'',stage:0,status:'Queued',note:'Waiting for input',history:[]}))}
+function advance(r,fault){
+ if(['Verified','Review','Hold'].includes(r.status))return;
+ r.status='Running';
+ if(!r.pr){
+  if(fault&&r.n===3){r.status='Review';r.note='No matching requisition. No PO created.'}
+  else{r.pr=11000000+r.n;r.note='Requisition selected. Quantity saved and verified.'}
+ }else if(!r.po){r.po=4500000000+r.n;r.note='Inherited quantity verified. Delivery date set. PO recorded in Excel.'}
+ else if(!r.out.length){r.stage=1;r.out=[81000000+r.n*10];if(r.n%3===0)r.out.push(r.out[0]+1);r.note='Captured '+r.out.length+' outbound document(s) from ME2ON.'}
+ else if(r.posted.length<r.out.length){
+  r.stage=2;const id=r.out[r.posted.length];
+  if(fault&&r.n===6&&r.posted.length===1){r.status='Hold';r.note='Posting confirmation missing for '+id+'. Check the document before retrying.'}
+  else{r.posted.push(id);r.note='Quantities checked. Goods issue confirmed for '+id+'.'}
+ }else if(!r.inbound){r.stage=3;r.inbound=180000000+r.n;r.note='One inbound delivery created for the PO and requested date.'}
+ else{r.stage=0;r.status='Verified';r.note='Final MD04 check passed. Ready for the delivery notice.'}
+ r.history.push(stages[r.stage][0]+' | '+r.note)
+}
+function confirmPosting(r){
+ if(r.status!=='Hold')return;
+ r.posted.push(r.out[r.posted.length]);r.status='Running';r.note='Existing posting verified. No duplicate goods issue.';r.history.push('VL02N | '+r.note)
+}
+function eligible(rows){return rows.filter(r=>r.status==='Verified'&&r.po&&r.inbound&&r.out.length&&r.posted.length===r.out.length)}
+function message(rows){
+ const ready=eligible(rows),excluded=rows.length-ready.length;
+ return '<p>To: inbound@example.invalid<br>Subject: Delivery notice | 18 May 2027 | '+ready.length+' items</p><p>Hello team,</p><p>Please find the confirmed inbound deliveries for 18 May below. Total quantity: '+ready.reduce((s,r)=>s+r.qty,0)+' units.</p><div class="scroll"><table border="1" cellpadding="6"><thead><tr><th>IRC</th><th>Qty</th><th>Date</th><th>Deliv.</th><th>PO</th></tr></thead><tbody>'+ready.map(r=>'<tr>'+[r.irc,r.qty,r.date,r.inbound,r.po].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>Best regards,<br>Danyil</p><small>SIMULATION ONLY · '+excluded+' EXCLUDED</small>'
+}
+function csv(rows){return ['IRC,Qty,Date,Delivery,PO,PR,Outbound,Posted,Status,History',...rows.map(r=>[r.irc,r.qty,r.date,r.inbound,r.po,r.pr,r.out.join(' / '),r.posted.join(' / '),r.status,r.history.join(' | ')].map(v=>'"'+v+'"').join(','))].join('\r\n')}
+const $=s=>document.querySelector(s);
+let rows,index,timer,sent;
+function stop(){clearInterval(timer);timer=null}
+function log(t){$('#log').prepend(document.createTextNode(t+'\n'));$('#log').scrollTop=0}
+function render(r,follow=true){
+ const done=index===rows.length,hold=rows[index]?.status==='Hold';
+ const stage=done&&follow?4:r.stage;
+ $('#flow').innerHTML=stages.map(([k,v],i)=>'<article class="'+(stage===i?'active':'')+'"><b>0'+(i+1)+' · '+k+'</b><span>'+v+'</span></article>').join('');
+ $('#state').textContent=done?(sent?'Send simulated • no email sent':'Batch complete • review the draft'):hold?'Paused • check row 6':timer?'Running':rows[0].pr?'Paused':'Ready';
+ $('#metrics').textContent=eligible(rows).length+' verified · '+rows.filter(x=>x.status==='Review').length+' for review · '+rows.reduce((n,x)=>n+x.posted.length,0)+' goods issues';
+ $('progress').value=index;
+ $('#run').disabled=done||hold;$('#run').textContent=timer?'Pause':index===0&&!rows[0].pr?'Run workflow':'Resume';
+ $('#step').disabled=done||hold||!!timer;$('#open').disabled=!done;$('#mode').disabled=!!rows[0].pr;
+ for(const x of rows)x.el.className=x===r?'focus':'';
+ const cells=r.el.cells;cells[4].textContent=r.inbound||'–';cells[5].textContent=r.po||'–';cells[6].textContent=r.status;cells[6].className=r.status;
+ if(follow)$('#queue .scroll').scrollTop=Math.max(0,r.el.offsetTop-rows[0].el.offsetTop-80);
+ $('#title').textContent=stages[stage][0]+' · '+(stage===4?'Delivery notice':'Row '+r.n);
+ const info=[['Material',r.irc],['Requisition',r.pr],['PO',r.po],['Outbound',r.out.join(', ')],['PGI confirmed',r.posted.join(', ')],['Inbound',r.inbound]];
+ $('#panel').innerHTML='<dl>'+info.map(([k,v])=>'<dt>'+k+'</dt><dd>'+(v||'–')+'</dd>').join('')+'</dl><div id="notice">'+r.note+'</div>'+(hold?'<button id="resolve">Verify existing posting · row 6</button>':done?'<button id="review">Open delivery notice</button>':'');
+ if(hold)$('#resolve').onclick=()=>{const x=rows[index];confirmPosting(x);log('#6 '+x.note);render(x)};
+ if(done)$('#review').onclick=preview
+}
+function tick(){
+ const r=rows[index];if(!r||r.status==='Hold')return;
+ advance(r,$('#mode').value==='errors');log('#'+r.n+' · '+r.history.at(-1));
+ if(['Verified','Review'].includes(r.status))index++;
+ if(index===rows.length||r.status==='Hold')stop();
+ render(r);if(index===rows.length)log('Outlook draft ready for review. No external message sent.')
+}
+function reset(){
+ stop();sent=false;index=0;rows=batch();$('#log').textContent='';$('tbody').replaceChildren();
+ for(const r of rows){r.el=$('tbody').insertRow();for(const v of [r.n,r.irc,r.qty,r.date,'–','–','Queued'])r.el.insertCell().textContent=v;
+ r.el.onclick=()=>{stop();render(r,false)}}
+ render(rows[0])
+}
+function preview(){
+ if(index!==rows.length)return;
+ $('#mail').innerHTML=message(rows);$('#receipt').textContent=sent?'Send simulated. No external message sent.':'Review the fictional message before simulating a send.';
+ $('#send').disabled=sent;$('#draft').showModal()
+}
+function download(name,data,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('#open').onclick=preview;$('#close').onclick=()=>$('#draft').close();
+$('#send').onclick=()=>{sent=true;$('#send').disabled=true;$('#receipt').textContent='Send simulated. No external message sent.';log('Outlook | Simulated send completed.');render(rows.at(-1))};
+$('#eml').onclick=()=>download('DeliveryNotice.eml',['X-Unsent: 1','To: inbound@example.invalid','Subject: [DEMO] Delivery notice | 18 May 2027 | '+eligible(rows).length+' items','MIME-Version: 1.0','Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: 8bit','','<html><body>'+message(rows)+'</body></html>'].join('\r\n'),'message/rfc822');
+$('#csv').onclick=()=>download('OrderLog.csv',csv(rows),'text/csv');
+$('#run').onclick=()=>{if(timer){stop();render(rows[index],false)}else{timer=setInterval(tick,+$('#speed').value);tick()}};
+$('#speed').onchange=()=>{if(timer){stop();timer=setInterval(tick,+$('#speed').value)}};
+$('#reset').onclick=reset;$('#step').onclick=tick;reset();
+</script></html>
