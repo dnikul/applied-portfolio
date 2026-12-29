@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procurement review | Danyil Nikulin</title>
+<style>
+*{box-sizing:border-box}body{margin:5% auto;padding:0 4%;max-width:1180px;background:#f2f6f7;color:#163242;font:16px/1.5 system-ui}
+small{color:#16685f;font-weight:700;letter-spacing:.1em}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.04em;margin:10px 0}
+button,input,select{font:inherit;padding:8px;border:1px solid #bacbd1;border-radius:6px;color:inherit;background:white}
+button{cursor:pointer;margin:4px 4px 4px 0;padding:10px 14px}button[aria-pressed=true],thead{background:#12384b;color:white}
+section{background:white;border-radius:12px;overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}td,th{padding:14px 10px;border-bottom:1px solid #dee7ea}
+td input{width:93px}input[type=number]{width:75px}strong{color:#126554;white-space:nowrap}strong.warn{color:#9a4806}td:last-child{min-width:170px}footer{font-size:14px;color:#425b67}
+</style>
+<small>DANYIL NIKULIN &nbsp; / &nbsp; OFFLINE DEMO</small>
+<h1>Procurement review</h1>
+<p>Change a value to see how the decision changes. All records are fictional. Nothing is sent to SAP.</p>
+<nav><button>Purchase requests</button><button>Order closure</button><button>Export checks</button></nav>
+<p id="hint"></p><section><table><thead><tr><th>Record</th><th>Expected</th><th>Observed</th><th>Matches</th><th>Units</th><th>Prior state</th><th>Decision</th><th>Reason</th></tr></thead><tbody></tbody></table></section>
+<button id="reset">Reset all examples</button>
+<footer>Changes last until you reset or reload this page. Decisions are suggestions for a reviewer.</footer>
+<script>
+const rows=[["PR","R01/10","M-01","M-01",1,24,"New","READY"],["PR","R02/10","M-02","M-03",1,12,"New","REVIEW"],["PR","R03/10","M-03","M-03",1,0,"New","REVIEW"],["PR","R04/10","M-04","M-04",1,6,"Timeout","RECONCILE"],["PO","P01/10","P01/10","P01/10",1,0,"New","CHECK CLOSURE"],["PO","P02/10","P02/10","P02/10",2,0,"New","REVIEW"],["PO","P03/10","P03/10","P03/10",1,6,"New","REVIEW"],["PO","P04/10","P04/10","P04/10",1,0,"Confirmed","SKIP"],["Report","E01","P01/10","P01/10",1,24,"New","INCLUDE"],["Report","E02","P02/10","",0,12,"New","REVIEW"],["Report","E03","P03/10","P03/10",2,8,"New","REVIEW"]];
+function decide([flow,id,expected,observed,matches,units,phase]){
+ if(phase==='Confirmed')return ['SKIP','Already confirmed. Avoid a duplicate action.'];
+ if(phase==='Timeout')return ['RECONCILE','Check the destination before retrying.'];
+ if(phase!=='New'||matches!==1)return ['REVIEW','Exactly one matching record is required.'];
+ if(!expected.trim()||expected!==observed)return ['REVIEW','The record keys differ.'];
+ if(flow==='PO')return units===0?['CHECK CLOSURE','Verify delivery history and obtain approval.']:['REVIEW','Check the outstanding balance.'];
+ if(!Number.isSafeInteger(units)||units<=0)return ['REVIEW','Use positive whole units for this example.'];
+ if(flow==='PR')return ['READY','Material confirmed. Check the proposed quantity.'];
+ if(flow==='Report')return ['INCLUDE','One matching item in the second export.'];
+ return ['REVIEW','Unknown workflow.'];
+}
+
+let data=rows.map(r=>r.slice()), active=0;
+const tabs=[...document.querySelectorAll('nav button')], body=document.querySelector('tbody');
+function render(i){
+ active=i;
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ document.querySelector('#hint').textContent=[
+ 'Try R02. Change the observed material to M-02. Units represent the requested quantity.',
+ 'Try P03. Set outstanding units to zero. A person still has to verify closure.',
+ 'Try E03. One order item appears twice in the second report. Change matches to 1 after removing the duplicate. Units represent exported quantity.'
+ ][i];
+ body.replaceChildren();
+ for(const r of data.filter(r=>r[0]===['PR','PO','Report'][i])){
+ const tr=body.insertRow();
+ for(let j=1;j<=6;j++){
+ const cell=tr.insertCell();
+ if(j<3){cell.textContent=r[j];continue}
+ const el=document.createElement(j===6?'select':'input');
+ if(j===6)for(const p of ['New','Timeout','Confirmed'])el.add(new Option(p,p));
+ if(j===4||j===5){el.type='number';el.min=0}
+ el.setAttribute('aria-label',r[1]+' '+['Observed','Matches','Units','Prior state'][j-3]);
+ el.value=r[j]??'';cell.append(el);
+ el.oninput=()=>{r[j]=el.type==='number'?(el.value===''?null:Number(el.value)):el.value;refresh()};
+ }
+ const badge=document.createElement('strong');tr.insertCell().append(badge);
+ const why=tr.insertCell();why.setAttribute('aria-live','polite');
+ function refresh(){const [action,reason]=decide(r);badge.textContent=action;badge.className=['REVIEW','RECONCILE'].includes(action)?'warn':'';why.textContent=reason}
+ refresh();
+ }
+}
+tabs.forEach((b,i)=>b.onclick=()=>render(i));
+document.querySelector('#reset').onclick=()=>{data=rows.map(r=>r.slice());render(active)};
+render(0);
+</script></html>
