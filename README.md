@@ -2,7 +2,9 @@
 
 **[Danyil Nikulin](https://github.com/dnikul)** · Business analysis, automation and applied AI
 
-**[Start here · Two workflow demos](DEMO.md)** — Follow a training conversation and decide how to resume an interrupted batch. No setup required.
+**[Visit my portfolio website](https://dnikul.github.io/applied-portfolio/)** — a browser-ready overview of technical projects, code and demos.
+
+**[Two workflow examples](DEMO.md)** — Follow a training conversation and decide how to resume an interrupted batch. No setup required.
 
 **[SAP automation · Two browser demos](sap/README.md)** · [Order flow to Outlook](https://dnikul.github.io/applied-portfolio/sap/OrderFlow.html) · [100 ME52N updates](https://dnikul.github.io/applied-portfolio/sap/ProcurementDemo.html)
 
@@ -14,7 +16,7 @@ The standalone examples use fictional data. The Chicago notebook requires a sepa
 
 | Project | What to try | Code |
 | --- | --- | --- |
-| [Chicago food inspections](cases/inspections.md) | Compare a baseline, logistic regression, a decision tree and a random forest | [Python notebook](chicago/inspections.ipynb) · CSV required |
+| [Chicago food inspections](cases/inspections.md) | [View original results and charts](https://dnikul.github.io/applied-portfolio/chicago/results.html) | [Python notebook](chicago/inspections.ipynb) · CSV required |
 | [Senior Bot](cases/directory.md) | Match directory entries and flag duplicates for review | [Python pipeline](https://github.com/dnikul/senior-clubs-data-pipeline) |
 | [Multilingual knowledge assistant](cases/assistant.md) | Decide when to answer, clarify or escalate | [JavaScript routing example](decisions.cjs) |
 | [Supply chain automation](sap/README.md) | Verify purchase requisition changes after saving | [Original VBA · execution disabled](sap/ME52N_Reference.bas) · [Run demo](https://dnikul.github.io/applied-portfolio/sap/ProcurementDemo.html) |
